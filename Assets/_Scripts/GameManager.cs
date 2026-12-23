@@ -1,9 +1,5 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
-using Unity.Mathematics;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,6 +12,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Terrain Objects")]
     [SerializeField] private Grass grassPrefab;
+    [SerializeField] private Road roadPrefab;
 
     [Header("Game Parameters")]
     [SerializeField] private float moveDuration = 0.2f;
@@ -78,9 +75,20 @@ public class GameManager : MonoBehaviour
 
     private void SpawnObstacles()
     {
-        // create grass with terrain height of 0.2
-        Grass grass = Instantiate(grassPrefab, terrainHolder);
-        obstacles.Add((0.2f, grass.Init(spawnLocation)));
+        // spawn the road at 50%, the further we get (at 250), the road probability increase
+        float roadProbability = Mathf.Lerp(0.5f, 0.9f, spawnLocation / 250f);
+
+        if(Random.value < roadProbability)
+        {
+            Road road = Instantiate(roadPrefab, terrainHolder);
+            obstacles.Add((0.1f, road.Init(spawnLocation)));
+        }
+        else
+        {
+            // create grass with terrain height of 0.2
+            Grass grass = Instantiate(grassPrefab, terrainHolder);
+            obstacles.Add((0.2f, grass.Init(spawnLocation)));
+        }
 
         // update the next free location
         spawnLocation++;
