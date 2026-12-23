@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Transform character;
     [SerializeField] private Transform characterModel;
     [SerializeField] private Transform terrainHolder;
+    [SerializeField] private TMPro.TextMeshProUGUI scoreText;
 
     [Header("Terrain Objects")]
     [SerializeField] private Grass grassPrefab;
@@ -26,6 +27,7 @@ public class GameManager : MonoBehaviour
     private Vector2Int characterPos;
     private int spawnLocation;
     private List<(float terrainHeight, HashSet<int> location)> obstacles = new();
+    private int score = 0;
 
     private void Awake()
     {
@@ -36,7 +38,7 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         if(gameState == GameState.Dead && Keyboard.current.spaceKey.wasPressedThisFrame) NewLevel();
-        
+
         HandleMove();
         CameraFollow();
 
@@ -50,6 +52,10 @@ public class GameManager : MonoBehaviour
         characterPos = new Vector2Int(0, -1);
         character.position = new Vector3(0, 0.2f, -1);
         character.GetComponent<Character>().Reset();
+
+        // reset the score
+        score = 0;
+        scoreText.text = "0";
 
         // Remove all terrain
         obstacles.Clear();
@@ -139,6 +145,13 @@ public class GameManager : MonoBehaviour
 
                     // call the Coroutine to move the player
                     StartCoroutine(MoveCharacterRoutine());
+
+                    // update score if necessary
+                    if((destination.y + 1) > score)
+                    {
+                        score = destination.y + 1;
+                        scoreText.text = score.ToString();
+                    }
                 }
 
                 // spawn new Obstacle if necessary
