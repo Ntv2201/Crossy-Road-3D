@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Mathematics;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -34,11 +35,11 @@ public class GameManager : MonoBehaviour
         // initialize all the starting state
         NewLevel();
 
-        //
     }
     private void Update()
     {
         HandleMove();
+        CameraFollow();
     }
 
     private void NewLevel()
@@ -62,7 +63,6 @@ public class GameManager : MonoBehaviour
         {
             SpawnObstacles();
         }
-
 
     }
 
@@ -120,7 +120,7 @@ public class GameManager : MonoBehaviour
                 Vector2Int destination = characterPos + moveDirection;
 
                 // In the Start Area, there are no obstacles so player can move anywhere
-                if (InStartArea(destination))
+                if (InStartArea(destination) || (destination.y >= 0) && !obstacles[destination.y].location.Contains(destination.x))
                 {
                     // update player position on the grid map
                     characterPos = destination;
@@ -128,8 +128,26 @@ public class GameManager : MonoBehaviour
                     // call the Coroutine to move the player
                     StartCoroutine(MoveCharacterRoutine());
                 }
+
+                // spawn new Obstacle if necessary
+                while(obstacles.Count < (characterPos.y + spawnDistance))
+                {
+                    SpawnObstacles();
+                }
             }
         }
+    }
+
+    private void CameraFollow()
+    {
+        // camera follow at (+2, 4, -3)
+        Vector3 cameraPosition = new Vector3(character.position.x + 2, 4, character.position.z - 3);
+        
+        // limit camera area, only follow in Y Axis
+        cameraPosition.x = Mathf.Clamp(cameraPosition.x, -1, 5);
+
+
+        Camera.main.transform.position = cameraPosition;
     }
 
     private IEnumerator MoveCharacterRoutine()

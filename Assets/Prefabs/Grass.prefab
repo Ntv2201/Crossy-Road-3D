@@ -53,7 +53,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4374572e60813cb4b9be677ba5fda2ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Grass
-  treePrefabs: {fileID: -8679921383154817045, guid: cc324689b789aa843a0a330aa70310a2, type: 3}
+  treePrefabs: {fileID: 8624197789921391705, guid: 05c1d35266739ba499e5afdebb1bfdba, type: 3}
 --- !u!1 &5578494688521520486
 GameObject:
   m_ObjectHideFlags: 0
