@@ -1,0 +1,147 @@
+using System;
+using System.Collections;
+using System.Diagnostics;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class GameManager : MonoBehaviour
+{
+    [Header("Game Object")]
+    [SerializeField] private Transform character;
+    [SerializeField] private Transform characterModel;
+
+    [Header("Game Parameters")]
+    [SerializeField] private float moveDuration = 0.2f;
+
+    enum GameState
+    {
+        Ready, Moving, Dead
+    }
+    private GameState gameState;
+    private Vector2Int characterPos;
+
+    private void Awake()
+    {
+        // initialize all the starting state
+        NewLevel();
+    }
+    private void Update()
+    {
+        HandleMove();
+    }
+
+    private void NewLevel()
+    {
+        gameState = GameState.Ready;
+
+        // reset char position
+        characterPos = new Vector2Int(0, -1);
+        character.position = new Vector3(0, 0.2f, -1);
+    }
+
+    private bool InStartArea(Vector2Int location)
+    {
+        // move anywhere in the starting region is allowed
+        if((location.y > -5 && location.y < 0) && (location.x > -6 && location.x < 6))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private void HandleMove()
+    {
+        // detect Arrow key press
+        if(gameState == GameState.Ready)
+        {
+            Vector2Int moveDirection = Vector2Int.zero;
+            
+            if (Keyboard.current.upArrowKey.wasPressedThisFrame)
+            {
+                character.localRotation = Quaternion.identity;
+                moveDirection.y = 1;
+            }
+            else if (Keyboard.current.downArrowKey.wasPressedThisFrame)
+            {
+                character.localRotation = Quaternion.Euler(0, 180, 0);
+                moveDirection.y = -1;
+            }
+            else if (Keyboard.current.leftArrowKey.wasPressedThisFrame)
+            {
+                character.localRotation = Quaternion.Euler(0, -90, 0);
+                moveDirection.x = -1;
+            }
+            else if (Keyboard.current.rightArrowKey.wasPressedThisFrame)
+            {
+                character.localRotation = Quaternion.Euler(0, 90, 0);
+                moveDirection.x = 1;
+            }
+
+            // if the player wants to move
+            if(moveDirection != Vector2.zero)
+            {
+                Vector2Int destination = characterPos + moveDirection;
+
+                // In the Start Area, there are no obstacles so player can move anywhere
+                if (InStartArea(destination))
+                {
+                    // update player position on the grid map
+                    characterPos = destination;
+
+                    // call the Coroutine to move the player
+                    StartCoroutine(MoveCharacterRoutine());
+                }
+            }
+        }
+    }
+
+    private IEnumerator MoveCharacterRoutine()
+    {
+        gameState = GameState.Moving;
+
+        float elapsedTime = 0;
+
+        // the yHeight changes if we're on grass or road
+        float yHeight = 0.2f;
+
+        Vector3 startPos = character.position;
+        Vector3 endPos = new (characterPos.x, yHeight, characterPos.y);
+
+        Quaternion startRotation = characterModel.localRotation;
+
+        while(elapsedTime < moveDuration)
+        {
+            // update the elapsed time 
+            elapsedTime += Time.deltaTime;
+
+            // the animation length
+            float percent = elapsedTime / moveDuration;
+
+            // update the player position
+            Vector3 newPos = Vector3.Lerp(startPos, endPos, percent);
+            //make the character jump in an arc
+            newPos.y = yHeight + (0.5f * Mathf.Sin(Mathf.PI * percent));
+            character.position = newPos;
+
+            //update model rotation
+            Vector3 rotation = characterModel.localRotation.eulerAngles;
+            characterModel.localRotation = Quaternion.Euler(-5f * Mathf.PI * Mathf.Cos(Mathf.PI * percent), rotation.y, rotation.z);
+
+            yield return null;
+        }
+        // ensure the player at the end
+        character.position = endPos;
+        characterModel.localRotation = startRotation;
+
+        // Need to check we're still moving at the end
+        // if dead, we don't want to go back to ready
+
+        if(gameState == GameState.Moving)
+        {
+            gameState = GameState.Ready;
+        }
+    }
+    
+
+}
