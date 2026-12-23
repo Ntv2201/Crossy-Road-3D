@@ -3151,6 +3151,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4f6ab1b73242064296bb24439c138e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Character
+  gameManager: {fileID: 1847694931}
+  character: {fileID: 1851130046}
 --- !u!1001 &1192105980
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4318,6 +4320,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1851130046 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8f002036a3fecd344a88da0f1daec471, type: 3}
+  m_PrefabInstance: {fileID: 623561491}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1861270382
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -35,8 +35,11 @@ public class GameManager : MonoBehaviour
     }
     private void Update()
     {
+        if(gameState == GameState.Dead && Keyboard.current.spaceKey.wasPressedThisFrame) NewLevel();
+        
         HandleMove();
         CameraFollow();
+
     }
 
     private void NewLevel()
@@ -46,6 +49,7 @@ public class GameManager : MonoBehaviour
         // reset char position
         characterPos = new Vector2Int(0, -1);
         character.position = new Vector3(0, 0.2f, -1);
+        character.GetComponent<Character>().Reset();
 
         // Remove all terrain
         obstacles.Clear();
@@ -207,6 +211,12 @@ public class GameManager : MonoBehaviour
         {
             gameState = GameState.Ready;
         }
+    }
+
+    public void PlayerCollision()
+    {
+        // when we collide, we'll simply update the game state
+        gameState = GameState.Dead;
     }
     
 

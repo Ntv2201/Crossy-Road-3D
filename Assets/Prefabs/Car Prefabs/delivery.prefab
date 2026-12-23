@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: delivery
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3f5167a6b47fc1d4fbbb8872f0f51b43, type: 3}
+      propertyPath: m_TagString
+      value: Vehicle
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
