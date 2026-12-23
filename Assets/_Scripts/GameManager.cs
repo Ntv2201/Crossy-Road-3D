@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Mathematics;
 using UnityEngine;
@@ -10,9 +11,14 @@ public class GameManager : MonoBehaviour
     [Header("Game Object")]
     [SerializeField] private Transform character;
     [SerializeField] private Transform characterModel;
+    [SerializeField] private Transform terrainHolder;
+
+    [Header("Terrain Objects")]
+    [SerializeField] private Grass grassPrefab;
 
     [Header("Game Parameters")]
     [SerializeField] private float moveDuration = 0.2f;
+    [SerializeField] private int spawnDistance = 20;
 
     enum GameState
     {
@@ -20,11 +26,15 @@ public class GameManager : MonoBehaviour
     }
     private GameState gameState;
     private Vector2Int characterPos;
+    private int spawnLocation;
+    private List<(float terrainHeight, HashSet<int> location)> obstacles = new();
 
     private void Awake()
     {
         // initialize all the starting state
         NewLevel();
+
+        //
     }
     private void Update()
     {
@@ -38,6 +48,22 @@ public class GameManager : MonoBehaviour
         // reset char position
         characterPos = new Vector2Int(0, -1);
         character.position = new Vector3(0, 0.2f, -1);
+
+        // Remove all terrain
+        obstacles.Clear();
+        foreach(Transform child in terrainHolder)
+        {
+            Destroy(child.gameObject);
+        }
+        
+        // reset level and regenerate
+        spawnLocation = 0;
+        for(int i = 0; i < spawnDistance; i++)
+        {
+            SpawnObstacles();
+        }
+
+
     }
 
     private bool InStartArea(Vector2Int location)
@@ -48,6 +74,16 @@ public class GameManager : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    private void SpawnObstacles()
+    {
+        // create grass with terrain height of 0.2
+        Grass grass = Instantiate(grassPrefab, terrainHolder);
+        obstacles.Add((0.2f, grass.Init(spawnLocation)));
+
+        // update the next free location
+        spawnLocation++;
     }
 
     private void HandleMove()
