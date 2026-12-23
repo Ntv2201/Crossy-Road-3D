@@ -60,7 +60,6 @@ public class GameManager : MonoBehaviour
         {
             SpawnObstacles();
         }
-
     }
 
     private bool InStartArea(Vector2Int location)
@@ -80,6 +79,7 @@ public class GameManager : MonoBehaviour
 
         if(Random.value < roadProbability)
         {
+            // create grass with terrain height of 0.1 
             Road road = Instantiate(roadPrefab, terrainHolder);
             obstacles.Add((0.1f, road.Init(spawnLocation)));
         }
@@ -131,7 +131,7 @@ public class GameManager : MonoBehaviour
                 if (InStartArea(destination) || (destination.y >= 0) && !obstacles[destination.y].location.Contains(destination.x))
                 {
                     // update player position on the grid map
-                    characterPos = destination;
+                    characterPos = destination; 
 
                     // call the Coroutine to move the player
                     StartCoroutine(MoveCharacterRoutine());
@@ -166,6 +166,10 @@ public class GameManager : MonoBehaviour
 
         // the yHeight changes if we're on grass or road
         float yHeight = 0.2f;
+        if(characterPos.y >= 0)
+        {
+            yHeight = obstacles[characterPos.y].terrainHeight;
+        }
 
         Vector3 startPos = character.position;
         Vector3 endPos = new (characterPos.x, yHeight, characterPos.y);
